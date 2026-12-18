@@ -1,3 +1,5 @@
+import type { Day } from "../domain/year";
+
 // Det som syns på sidan. UI:t vet inte varifrån datan kommer.
 // Text utifrån sätts med textContent, aldrig med innerHTML.
 
@@ -14,7 +16,10 @@ function link(content: string, href: string): HTMLAnchorElement {
   return element;
 }
 
-export function renderForm(root: HTMLElement, onSubmit: (login: string) => void): void {
+export function renderForm(
+  root: HTMLElement,
+  onSubmit: (login: string) => void,
+): void {
   const input = document.createElement("input");
   input.name = "login";
   input.required = true;
@@ -34,11 +39,34 @@ export function renderForm(root: HTMLElement, onSubmit: (login: string) => void)
   input.focus();
 }
 
-export function renderYear(root: HTMLElement, login: string, total: number): void {
+export function renderYear(
+  root: HTMLElement,
+  login: string,
+  total: number,
+  active: number,
+  best: Day | null,
+  streak: number,
+  language: string | null,
+): void {
   const number = text("p", `${total} bidrag`);
   number.className = "number";
 
-  root.replaceChildren(text("h1", `${login}, året i kod`), number, link("Ett år till", "#/"));
+  const bestDayText = best
+    ? `Bästa dagen: ${best.date} (${best.count} bidrag)`
+    : "Bästa dagen: ingen data";
+  const languageText = language
+    ? `Mest använda språket: ${language}`
+    : "Mest använda språket: ingen data";
+
+  root.replaceChildren(
+    text("h1", `${login}, året i kod`),
+    number,
+    text("p", `${active} aktiva dagar`),
+    text("p", bestDayText),
+    text("p", `Längsta sviten: ${streak} dagar`),
+    text("p", languageText),
+    link("Ett år till", "#/"),
+  );
 }
 
 export function renderLoading(root: HTMLElement, message: string): void {
@@ -48,9 +76,16 @@ export function renderLoading(root: HTMLElement, message: string): void {
 export function renderError(root: HTMLElement, message: string): void {
   const error = text("p", message);
   error.className = "error";
-  root.replaceChildren(text("h1", "Något gick snett"), error, link("Tillbaka", "#/"));
+  root.replaceChildren(
+    text("h1", "Något gick snett"),
+    error,
+    link("Tillbaka", "#/"),
+  );
 }
 
 export function renderNotFound(root: HTMLElement): void {
-  root.replaceChildren(text("h1", "Sidan finns inte"), link("Till startsidan", "#/"));
+  root.replaceChildren(
+    text("h1", "Sidan finns inte"),
+    link("Till startsidan", "#/"),
+  );
 }
